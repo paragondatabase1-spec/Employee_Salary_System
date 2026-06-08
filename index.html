@@ -193,6 +193,7 @@
     </div>
 
     <script src="utils.js"></script>
+    <script src="api-client.js"></script>
     <script src="dashboard.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
@@ -208,8 +209,17 @@
         // Attach event listener to Logout button
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {
-          logoutBtn.addEventListener('click', () => {
-            EMSAuth.logout();
+          logoutBtn.addEventListener('click', async () => {
+            try {
+              const backendOnline = await EMS_API.checkHealth().catch(() => false);
+              if (backendOnline) {
+                await EMS_API.Auth.logout(); // This handles redirect internally
+              } else {
+                EMSAuth.logout();
+              }
+            } catch {
+              EMSAuth.logout();
+            }
           });
         }
       });

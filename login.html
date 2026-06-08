@@ -62,31 +62,56 @@
       </div>
     </div>
 
-    <!-- Base utilities and UI effects (Toast, ThemeManager) -->
+    <!-- Base utilities and API client -->
     <script src="utils.js"></script>
+    <script src="api-client.js"></script>
     <script>
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', async () => {
         const form = document.getElementById('loginForm');
-        
-        // Check if registration was successful
+
+        // Show success toast if redirected from signup
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('registered') === 'true') {
           EMS.Toast.show('Account created successfully! Please sign in.', 'success');
-          // Clean up parameters in URL
           window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        form.addEventListener('submit', (e) => {
+        // Check if backend is available
+        const backendOnline = await EMS_API.checkHealth().catch(() => false);
+        if (!backendOnline) {
+          EMS.Toast.show('Running in offline mode (backend not detected).', 'info');
+        }
+
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const username = document.getElementById('username').value;
           const password = document.getElementById('password').value;
+          const submitBtn = form.querySelector('button[type="submit"]');
 
-          const result = EMSAuth.login(username, password);
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Signing in...';
 
-          if (result.success) {
-            window.location.href = 'index.html';
-          } else {
-            EMS.Toast.show(result.message, 'danger');
+          try {
+            if (backendOnline) {
+              // Use real backend API
+              const result = await EMS_API.Auth.login(username, password);
+              if (result && result.success) {
+                window.location.href = 'index.html';
+              }
+            } else {
+              // Fallback to local auth.js if backend is offline
+              const result = EMSAuth.login(username, password);
+              if (result.success) {
+                window.location.href = 'index.html';
+              } else {
+                EMS.Toast.show(result.message, 'danger');
+              }
+            }
+          } catch (err) {
+            EMS.Toast.show(err.message || 'Login failed. Please try again.', 'danger');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
           }
         });
       });

@@ -73,24 +73,44 @@
       </div>
     </div>
 
-    <!-- Base utilities and UI effects (Toast, ThemeManager) -->
+    <!-- Base utilities and API client -->
     <script src="utils.js"></script>
+    <script src="api-client.js"></script>
     <script>
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', async () => {
         const form = document.getElementById('signupForm');
-        
-        form.addEventListener('submit', (e) => {
+
+        const backendOnline = await EMS_API.checkHealth().catch(() => false);
+
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = document.getElementById('fullName').value;
           const username = document.getElementById('username').value;
           const password = document.getElementById('password').value;
+          const submitBtn = form.querySelector('button[type="submit"]');
 
-          const result = EMSAuth.register(username, password, name);
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Creating account...';
 
-          if (result.success) {
-            window.location.href = 'login.html?registered=true';
-          } else {
-            EMS.Toast.show(result.message, 'danger');
+          try {
+            if (backendOnline) {
+              const result = await EMS_API.Auth.register(username, password, name);
+              if (result && result.success) {
+                window.location.href = 'login.html?registered=true';
+              }
+            } else {
+              const result = EMSAuth.register(username, password, name);
+              if (result.success) {
+                window.location.href = 'login.html?registered=true';
+              } else {
+                EMS.Toast.show(result.message, 'danger');
+              }
+            }
+          } catch (err) {
+            EMS.Toast.show(err.message || 'Registration failed. Please try again.', 'danger');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign Up';
           }
         });
       });
