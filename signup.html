@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up - EMS</title>
+    <meta
+      name="description"
+      content="Create an account for Employee Management System"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <script src="auth.js"></script>
+    <script>
+      // Execute guard immediately before page render
+      EMSAuth.guardPage();
+    </script>
+  </head>
+  <body class="auth-wrapper">
+    <div class="auth-card">
+      <header class="header" style="border: none; background: transparent; padding: 0; justify-content: flex-end; min-height: auto;">
+        <!-- ThemeManager will automatically inject the theme toggler here -->
+      </header>
+
+      <div class="auth-header">
+        <h1>Employee Management System</h1>
+        <p class="subtitle">Create Account</p>
+      </div>
+
+      <form id="signupForm" class="auth-form">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input
+            type="text"
+            id="fullName"
+            required
+            placeholder="Enter your full name"
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            required
+            placeholder="Choose a username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            required
+            placeholder="Create a password"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large" style="margin-top: 0.5rem; width: 100%;">
+          Sign Up
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+    </div>
+
+    <!-- Base utilities and UI effects (Toast, ThemeManager) -->
+    <script src="utils.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('signupForm');
+        
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('fullName').value;
+          const username = document.getElementById('username').value;
+          const password = document.getElementById('password').value;
+
+          const result = EMSAuth.register(username, password, name);
+
+          if (result.success) {
+            window.location.href = 'login.html?registered=true';
+          } else {
+            EMS.Toast.show(result.message, 'danger');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

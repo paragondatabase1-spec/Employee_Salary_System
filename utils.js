@@ -294,7 +294,8 @@ const ThemeManager = {
       this.toggle();
     });
     
-    header.appendChild(toggleBtn);
+    const container = document.querySelector('.header-actions') || header;
+    container.appendChild(toggleBtn);
     
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     this.updateToggleIcon(current);
