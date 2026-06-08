@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Salary Dashboard - EMS</title>
+    <meta
+      name="description"
+      content="Employee Salary Dashboard with real-time editing and auto-save"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <!-- SheetJS Library for Excel Export -->
+    <script src="xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>Employee Management System</h1>
+          <p class="subtitle">Salary Dashboard</p>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <!-- Month Selector and Controls -->
+        <section class="controls-section">
+          <div class="month-controls">
+            <button type="button" class="btn btn-nav" id="prevMonth" title="Previous Month">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+              </svg>
+              Prev
+            </button>
+            <div class="month-selector-wrapper">
+              <label for="monthSelector">Month:</label>
+              <input type="month" id="monthSelector" />
+              <span class="month-display" id="monthDisplay"></span>
+            </div>
+            <button type="button" class="btn btn-nav" id="nextMonth" title="Next Month">
+              Next
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="action-controls">
+            <a href="add-employee.html" class="btn btn-primary" id="addEmployeeBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+              Add New Employee
+            </a>
+            <button type="button" class="btn btn-success" id="exportBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export Excel
+            </button>
+            <button type="button" class="btn btn-secondary" id="backupBtn" title="Backup all data as JSON">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              Backup
+            </button>
+            <button type="button" class="btn btn-secondary" id="restoreBtn" title="Restore data from JSON backup">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Restore
+            </button>
+            <input type="file" id="restoreFileInput" accept=".json" style="display: none;" />
+            <span class="save-indicator" id="saveIndicator">Saved ✓</span>
+          </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="stats-section">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div class="stat-details">
+              <span class="stat-title">Total Employees</span>
+              <span class="stat-value" id="employeeCount">0</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-success">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="stat-details">
+              <span class="stat-title">Total Net Salary</span>
+              <span class="stat-value" id="totalNetSalary">₹0.00</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-warning">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l2-2 4 4m5-7a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="stat-details">
+              <span class="stat-title">Total Deductions</span>
+              <span class="stat-value" id="totalDeductions">₹0.00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Employee Table -->
+        <section class="table-section">
+          <div class="table-header">
+            <h2>Employee Records</h2>
+            <p class="info-text">Click any cell to edit • Changes save automatically</p>
+          </div>
+          
+          <div class="table-wrapper">
+            <table id="employeeTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th class="editable-header">Total Days</th>
+                  <th class="editable-header">Absent</th>
+                  <th class="calculated-header">Working Days</th>
+                  <th class="editable-header">Bank Days</th>
+                  <th class="editable-header">Cash Days</th>
+                  <th class="editable-header">OT</th>
+                  <th class="editable-header">Daily Wage</th>
+                  <th class="editable-header">Basic Pay</th>
+                  <th class="editable-header">Allowance</th>
+                  <th class="calculated-header">OT Wages</th>
+                  <th class="calculated-header">Gross Pay</th>
+                  <th class="editable-header">Gross Cash</th>
+                  <th class="editable-header">UPAD</th>
+                  <th class="editable-header">Loan</th>
+                  <th class="editable-header">Total Loan</th>
+                  <th class="editable-header">PF (Emp)</th>
+                  <th class="editable-header">PF (Own)</th>
+                  <th class="editable-header">ESI (Emp)</th>
+                  <th class="editable-header">ESI (Own)</th>
+                  <th class="editable-header">Prof. Tax</th>
+                  <th class="calculated-header">Total Deduction</th>
+                  <th class="calculated-header">Bank Net Wages</th>
+                  <th class="calculated-header">Net Cash</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody">
+                <tr class="empty-state">
+                  <td colspan="25">
+                    Loading...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="table-legend">
+            <span class="legend-item">
+              <span class="legend-color editable-color"></span> Editable fields
+            </span>
+            <span class="legend-item">
+              <span class="legend-color calculated-color"></span> Auto-calculated fields
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>&copy; 2026 Employee Management System. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

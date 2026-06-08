@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Employee - EMS</title>
+    <meta
+      name="description"
+      content="Add new employee to payroll system"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>Employee Management System</h1>
+          <p class="subtitle">Add New Employee</p>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <!-- Navigation -->
+        <section class="nav-section">
+          <a href="index.html" class="btn btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Dashboard
+          </a>
+          <div class="month-info">
+            <label for="targetMonth">Adding employee to:</label>
+            <input type="month" id="targetMonth" />
+            <span class="month-display-text" id="targetMonthDisplay"></span>
+          </div>
+        </section>
+
+        <!-- Employee Form -->
+        <section class="form-section">
+          <h2>Employee Wage Entry</h2>
+          <form id="employeeForm">
+            <!-- Employee Details -->
+            <div class="form-group-section">
+              <h3>Employee Details</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name"
+                    >Employee Name <span class="required">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="name"
+                    required
+                    placeholder="Enter full name"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Attendance -->
+            <div class="form-group-section">
+              <h3>Attendance</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="totalDays"
+                    >Total Days <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="totalDays"
+                    required
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="actualAbsent"
+                    >Actual Absent <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="actualAbsent"
+                    required
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="actualWorkingDays">Actual Working Days</label>
+                  <input
+                    type="number"
+                    id="actualWorkingDays"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bankDays">Bank Days</label>
+                  <input
+                    type="number"
+                    id="bankDays"
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="cashDays">Cash Days</label>
+                  <input
+                    type="number"
+                    id="cashDays"
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="ot">Overtime (OT)</label>
+                  <input
+                    type="number"
+                    id="ot"
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Earnings -->
+            <div class="form-group-section">
+              <h3>Earnings</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="dailyWage"
+                    >Daily Wage <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="dailyWage"
+                    required
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="basicPay"
+                    >Basic Pay <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="basicPay"
+                    required
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="allowance">Allowance</label>
+                  <input
+                    type="number"
+                    id="allowance"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="otWages">OT Wages</label>
+                  <input
+                    type="number"
+                    id="otWages"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="grossPay">Gross Pay</label>
+                  <input
+                    type="number"
+                    id="grossPay"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="grossCash">Gross Cash</label>
+                  <input
+                    type="number"
+                    id="grossCash"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Deductions -->
+            <div class="form-group-section">
+              <h3>Deductions</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="upad">UPAD</label>
+                  <input
+                    type="number"
+                    id="upad"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="loan">Loan</label>
+                  <input
+                    type="number"
+                    id="loan"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="totalLoan">Total Loan</label>
+                  <input
+                    type="number"
+                    id="totalLoan"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pfEmployee">PF Contribution (Employee)</label>
+                  <input
+                    type="number"
+                    id="pfEmployee"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="pfOwner">PF Contribution (Owner)</label>
+                  <input
+                    type="number"
+                    id="pfOwner"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="esiEmployee">ESI Contribution (Employee)</label>
+                  <input
+                    type="number"
+                    id="esiEmployee"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="esiOwner">ESI Contribution (Owner)</label>
+                  <input
+                    type="number"
+                    id="esiOwner"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="professionalTax">Professional Tax</label>
+                  <input
+                    type="number"
+                    id="professionalTax"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="totalDeduction">Total Deduction</label>
+                  <input
+                    type="number"
+                    id="totalDeduction"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Salary -->
+            <div class="form-group-section">
+              <h3>Final Salary</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bankNetWages">Bank Net Wages</label>
+                  <input
+                    type="number"
+                    id="bankNetWages"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="netCash">Net Cash</label>
+                  <input
+                    type="number"
+                    id="netCash"
+                    readonly
+                    class="readonly"
+                    placeholder="Auto-calculated"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="clearBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Clear Form
+              </button>
+              <button type="submit" class="btn btn-primary btn-large">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                Add Employee
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>&copy; 2026 Employee Management System. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="add-employee.js"></script>
+  </body>
+</html>
