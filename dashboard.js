@@ -13,6 +13,22 @@ class EmployeeDashboard {
     this.exportBtn = document.getElementById('exportBtn');
     this.saveIndicator = document.getElementById('saveIndicator');
     
+    // Excel Import Elements
+    this.importBtn = document.getElementById('importBtn');
+    this.importFileInput = document.getElementById('importFileInput');
+    this.importModal = document.getElementById('importModal');
+    this.closeImportModal = document.getElementById('closeImportModal');
+    this.cancelImportBtn = document.getElementById('cancelImportBtn');
+    this.confirmImportBtn = document.getElementById('confirmImportBtn');
+    this.importSheetSelector = document.getElementById('importSheetSelector');
+    this.importFileName = document.getElementById('importFileName');
+    this.currentMonthLabel = document.getElementById('currentMonthLabel');
+    this.previewTableBody = document.getElementById('previewTableBody');
+    this.previewCountBadge = document.getElementById('previewCountBadge');
+    this.mappingPreview = document.getElementById('mappingPreview');
+    this.bulkStartYear = document.getElementById('bulkStartYear');
+    this.activeWorkbook = null;
+
     this.init();
   }
 
@@ -64,6 +80,42 @@ class EmployeeDashboard {
     // Export button
     this.exportBtn.addEventListener('click', () => {
       this.exportCurrentMonth();
+    });
+
+    // Import button triggers file selection
+    this.importBtn?.addEventListener('click', () => {
+      this.importFileInput?.click();
+    });
+
+    // File selection handler
+    this.importFileInput?.addEventListener('change', (e) => {
+      this.handleImportFileSelect(e);
+    });
+
+    // Close modal triggers
+    this.closeImportModal?.addEventListener('click', () => {
+      this.closeModal();
+    });
+
+    this.cancelImportBtn?.addEventListener('click', () => {
+      this.closeModal();
+    });
+
+    // Listen to mode selector changes
+    document.getElementsByName('importMode').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        this.toggleImportMode(e.target.value);
+      });
+    });
+
+    // Listen to sheet selection change
+    this.importSheetSelector?.addEventListener('change', () => {
+      this.updateImportSheetPreview();
+    });
+
+    // Confirm import execution
+    this.confirmImportBtn?.addEventListener('click', () => {
+      this.executeImport();
     });
 
     // Previous/Next month buttons
@@ -139,29 +191,52 @@ class EmployeeDashboard {
     this.tableBody.innerHTML = this.employees.map((emp, index) => `
       <tr data-employee-id="${emp.id}">
         <td><strong>${emp.name}</strong></td>
-        <td contenteditable="true" data-field="totalDays" class="editable">${formatNumber(emp.totalDays)}</td>
-        <td contenteditable="true" data-field="actualAbsent" class="editable">${formatNumber(emp.actualAbsent)}</td>
-        <td class="calculated">${formatNumber(emp.actualWorkingDays)}</td>
-        <td contenteditable="true" data-field="bankDays" class="editable">${formatNumber(emp.bankDays)}</td>
-        <td contenteditable="true" data-field="cashDays" class="editable">${formatNumber(emp.cashDays)}</td>
-        <td contenteditable="true" data-field="ot" class="editable">${formatNumber(emp.ot)}</td>
-        <td contenteditable="true" data-field="dailyWage" class="editable">${formatNumber(emp.dailyWage)}</td>
-        <td contenteditable="true" data-field="basicPay" class="editable">${formatNumber(emp.basicPay)}</td>
-        <td contenteditable="true" data-field="allowance" class="editable">${formatNumber(emp.allowance)}</td>
-        <td class="calculated">${formatNumber(emp.otWages)}</td>
-        <td class="calculated">${formatNumber(emp.grossPay)}</td>
-        <td contenteditable="true" data-field="grossCash" class="editable">${formatNumber(emp.grossCash)}</td>
-        <td contenteditable="true" data-field="upad" class="editable">${formatNumber(emp.upad)}</td>
-        <td contenteditable="true" data-field="loan" class="editable">${formatNumber(emp.loan)}</td>
-        <td contenteditable="true" data-field="totalLoan" class="editable">${formatNumber(emp.totalLoan)}</td>
-        <td contenteditable="true" data-field="pfEmployee" class="editable">${formatNumber(emp.pfEmployee)}</td>
-        <td contenteditable="true" data-field="pfOwner" class="editable">${formatNumber(emp.pfOwner)}</td>
-        <td contenteditable="true" data-field="esiEmployee" class="editable">${formatNumber(emp.esiEmployee)}</td>
-        <td contenteditable="true" data-field="esiOwner" class="editable">${formatNumber(emp.esiOwner)}</td>
-        <td contenteditable="true" data-field="professionalTax" class="editable">${formatNumber(emp.professionalTax)}</td>
-        <td class="calculated"><strong>${formatNumber(emp.totalDeduction)}</strong></td>
-        <td class="calculated"><strong>${formatNumber(emp.bankNetWages)}</strong></td>
-        <td class="calculated"><strong>${formatNumber(emp.netCash)}</strong></td>
+        <!-- AUTO: totalDays from employee master -->
+        <td class="calculated" data-field-display="totalDays">${formatNumber(emp.totalDays)}</td>
+        <!-- GREEN: Actual Absent (user enters) -->
+        <td contenteditable="true" data-field="actualAbsent" class="editable green-editable" title="Click to edit">${formatNumber(emp.actualAbsent)}</td>
+        <!-- AUTO: actualWorkingDays = totalDays - actualAbsent -->
+        <td class="calculated" data-field-display="actualWorkingDays">${formatNumber(emp.actualWorkingDays)}</td>
+        <!-- GREEN: Bank Days (user enters) -->
+        <td contenteditable="true" data-field="bankDays" class="editable green-editable" title="Click to edit">${formatNumber(emp.bankDays)}</td>
+        <!-- AUTO: cashDays = actualWorkingDays - bankDays -->
+        <td class="calculated" data-field-display="cashDays">${formatNumber(emp.cashDays)}</td>
+        <!-- GREEN: OT hours (user enters) -->
+        <td contenteditable="true" data-field="ot" class="editable green-editable" title="Click to edit">${formatNumber(emp.ot)}</td>
+        <!-- AUTO: dailyWage from employee master -->
+        <td class="calculated" data-field-display="dailyWage">${formatNumber(emp.dailyWage)}</td>
+        <!-- AUTO: otWages = OT × dailyWage -->
+        <td class="calculated" data-field-display="otWages">${formatNumber(emp.otWages)}</td>
+        <!-- AUTO: basicPay = fullBasicPay × (workingDays/totalDays) -->
+        <td class="calculated" data-field-display="basicPay">${formatNumber(emp.basicPay)}</td>
+        <!-- AUTO: allowance = fullAllowance × (workingDays/totalDays) -->
+        <td class="calculated" data-field-display="allowance">${formatNumber(emp.allowance)}</td>
+        <!-- AUTO: grossPay = basicPay + allowance (OT goes to cash, NOT bank) -->
+        <td class="calculated" data-field-display="grossPay"><strong>${formatNumber(emp.grossPay)}</strong></td>
+        <!-- AUTO: grossCash = cashDays×dailyWage + otWages -->
+        <td class="calculated" data-field-display="grossCash">${formatNumber(emp.grossCash)}</td>
+        <!-- GREEN: UPAD advance (user enters — NOT deducted from bank) -->
+        <td contenteditable="true" data-field="upad" class="editable green-editable" title="Click to edit">${formatNumber(emp.upad)}</td>
+        <!-- GREEN: Loan this month (user enters) -->
+        <td contenteditable="true" data-field="loan" class="editable green-editable" title="Click to edit">${formatNumber(emp.loan)}</td>
+        <!-- AUTO: totalLoan = cumulative loan balance -->
+        <td class="calculated" data-field-display="totalLoan">${formatNumber(emp.totalLoan)}</td>
+        <!-- AUTO: pfEmployee = basicPay × 12% -->
+        <td class="calculated" data-field-display="pfEmployee">${formatNumber(emp.pfEmployee)}</td>
+        <!-- AUTO: pfOwner = basicPay × 12% -->
+        <td class="calculated" data-field-display="pfOwner">${formatNumber(emp.pfOwner)}</td>
+        <!-- AUTO: esiEmployee = grossPay × 0.75% -->
+        <td class="calculated" data-field-display="esiEmployee">${formatNumber(emp.esiEmployee)}</td>
+        <!-- AUTO: esiOwner = grossPay × 3.25% -->
+        <td class="calculated" data-field-display="esiOwner">${formatNumber(emp.esiOwner)}</td>
+        <!-- AUTO: professionalTax fixed per employee -->
+        <td class="calculated" data-field-display="professionalTax">${formatNumber(emp.professionalTax)}</td>
+        <!-- AUTO: totalDeduction = pfEmp + esiEmp + profTax + max(0, totalLoan-grossCash) -->
+        <td class="calculated" data-field-display="totalDeduction"><strong>${formatNumber(emp.totalDeduction)}</strong></td>
+        <!-- AUTO: bankNetWages = grossPay - totalDeduction -->
+        <td class="calculated" data-field-display="bankNetWages"><strong>${formatNumber(emp.bankNetWages)}</strong></td>
+        <!-- AUTO: netCash = grossCash - totalLoan -->
+        <td class="calculated" data-field-display="netCash"><strong>${formatNumber(emp.netCash)}</strong></td>
         <td>
           <button class="btn btn-danger btn-small delete-btn" data-id="${emp.id}">
             Delete
@@ -215,6 +290,15 @@ class EmployeeDashboard {
     const field = cell.dataset.field;
     const newValue = parseFloat(cell.textContent) || 0;
 
+    // Guard: only green editable fields should ever trigger this
+    // grossCash is now auto-calculated — removed from editable list
+    const EDITABLE_FIELDS = ['actualAbsent', 'bankDays', 'ot', 'upad', 'loan'];
+    if (!EDITABLE_FIELDS.includes(field)) {
+      // Revert any accidental edit and abort
+      cell.textContent = cell.dataset.originalValue || cell.textContent;
+      return;
+    }
+
     // Find employee
     const employee = this.employees.find(emp => emp.id == employeeId);
     if (!employee) return;
@@ -225,16 +309,6 @@ class EmployeeDashboard {
     // Temporary copy for validation check
     const tempEmployee = JSON.parse(JSON.stringify(employee));
     tempEmployee[field] = newValue;
-    
-    // Calendar Boundary check (Max Days in selected month)
-    const { year, month } = parseMonthKey(this.currentMonth);
-    const maxDays = getDaysInMonth(year, month);
-    
-    if (field === 'totalDays' && newValue > maxDays) {
-      Toast.show(`Validation failed: Total Days (${newValue}) cannot exceed the number of days in the month (${maxDays})`, 'danger');
-      cell.textContent = formatNumber(oldValue);
-      return;
-    }
 
     // Absent days boundary check
     if (field === 'actualAbsent' && newValue > tempEmployee.totalDays) {
@@ -243,21 +317,32 @@ class EmployeeDashboard {
       return;
     }
 
-    // Total days lower bound check (cannot be less than absent days)
-    if (field === 'totalDays' && newValue < tempEmployee.actualAbsent) {
-      Toast.show(`Validation failed: Total Days (${newValue}) cannot be less than Absent Days (${tempEmployee.actualAbsent})`, 'danger');
+    // Absent days must be non-negative
+    if (field === 'actualAbsent' && newValue < 0) {
+      Toast.show(`Validation failed: Absent days cannot be negative`, 'danger');
       cell.textContent = formatNumber(oldValue);
       return;
     }
 
-    // Run Bank + Cash Days validation against Actual Working Days
-    const workingDays = (parseFloat(tempEmployee.totalDays) || 0) - (parseFloat(tempEmployee.actualAbsent) || 0);
-    const bankDays = parseFloat(tempEmployee.bankDays) || 0;
-    const cashDays = parseFloat(tempEmployee.cashDays) || 0;
-    
-    if (bankDays + cashDays > workingDays) {
-      Toast.show(`Validation failed: Bank Days (${bankDays}) + Cash Days (${cashDays}) cannot exceed Actual Working Days (${workingDays})`, 'danger');
-      cell.textContent = formatNumber(oldValue); // revert cell value in UI
+    // Bank Days cannot exceed Actual Working Days
+    if (field === 'bankDays') {
+      const workingDays = (parseFloat(tempEmployee.totalDays) || 0) - (parseFloat(tempEmployee.actualAbsent) || 0);
+      if (newValue > workingDays) {
+        Toast.show(`Validation failed: Bank Days (${newValue}) cannot exceed Actual Working Days (${workingDays})`, 'danger');
+        cell.textContent = formatNumber(oldValue);
+        return;
+      }
+      if (newValue < 0) {
+        Toast.show(`Validation failed: Bank Days cannot be negative`, 'danger');
+        cell.textContent = formatNumber(oldValue);
+        return;
+      }
+    }
+
+    // OT cannot be negative
+    if (field === 'ot' && newValue < 0) {
+      Toast.show(`Validation failed: OT hours cannot be negative`, 'danger');
+      cell.textContent = formatNumber(oldValue);
       return;
     }
 
@@ -267,11 +352,11 @@ class EmployeeDashboard {
     // Update field
     employee[field] = newValue;
 
-    // Recalculate dependent fields
+    // Recalculate all dependent/auto-generated fields
     const calculated = calculateWages(employee);
     Object.assign(employee, calculated);
 
-    // Update calculated cells in the row
+    // Update all auto-generated cells in the row
     this.updateCalculatedCells(row, employee);
 
     // Auto-save
@@ -281,7 +366,14 @@ class EmployeeDashboard {
     this.updateEmployeeCount();
 
     // Show toast with Undo option
-    Toast.show(`Updated ${employee.name}'s ${field} from ${formatNumber(oldValue)} to ${formatNumber(newValue)}`, 'info', {
+    const fieldLabels = {
+      actualAbsent: 'Actual Absent',
+      bankDays:     'Bank Days',
+      ot:           'OT Hours',
+      upad:         'UPAD (Advance)',
+      loan:         'Loan',
+    };
+    Toast.show(`Updated ${employee.name}'s ${fieldLabels[field] || field} from ${formatNumber(oldValue)} to ${formatNumber(newValue)}`, 'info', {
       label: 'Undo',
       callback: () => {
         this.employees = prevEmployeesState;
@@ -294,16 +386,17 @@ class EmployeeDashboard {
   }
 
   updateCalculatedCells(row, employee) {
-    const cells = row.querySelectorAll('.calculated');
-    const calculatedFields = [
-      'actualWorkingDays', 'otWages', 'grossPay', 
-      'totalDeduction', 'bankNetWages', 'netCash'
-    ];
-    
-    cells.forEach((cell, index) => {
-      const field = calculatedFields[index];
+    // Update all auto-generated cells via data-field-display attribute
+    row.querySelectorAll('[data-field-display]').forEach(cell => {
+      const field = cell.dataset.fieldDisplay;
       if (field && employee[field] !== undefined) {
-        cell.textContent = formatNumber(employee[field]);
+        const strong = cell.querySelector('strong');
+        const value  = formatNumber(employee[field]);
+        if (strong) {
+          strong.textContent = value;
+        } else {
+          cell.textContent = value;
+        }
       }
     });
   }
@@ -484,6 +577,415 @@ class EmployeeDashboard {
     };
     reader.readAsText(file);
     event.target.value = ''; // reset file input
+  }
+
+  // ── Excel Import Helpers and Logic ──────────────────────────────────────────
+  closeModal() {
+    if (this.importModal) {
+      this.importModal.style.display = 'none';
+    }
+    if (this.importFileInput) {
+      this.importFileInput.value = '';
+    }
+    this.activeWorkbook = null;
+  }
+
+  toggleImportMode(mode) {
+    const currentContainer = document.getElementById('currentMonthOptions');
+    const bulkContainer = document.getElementById('bulkYearOptions');
+    
+    if (mode === 'current') {
+      if (currentContainer) currentContainer.style.display = 'block';
+      if (bulkContainer) bulkContainer.style.display = 'none';
+    } else {
+      if (currentContainer) currentContainer.style.display = 'none';
+      if (bulkContainer) bulkContainer.style.display = 'block';
+    }
+    this.updateImportSheetPreview();
+  }
+
+  handleImportFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (this.importFileName) {
+      this.importFileName.textContent = file.name;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        this.activeWorkbook = workbook;
+
+        // Clear and populate sheet selector
+        if (this.importSheetSelector) {
+          this.importSheetSelector.innerHTML = '';
+          workbook.SheetNames.forEach(sheetName => {
+            const opt = document.createElement('option');
+            opt.value = sheetName;
+            opt.textContent = sheetName;
+            this.importSheetSelector.appendChild(opt);
+          });
+        }
+
+        // Set current month label
+        const { year, month } = parseMonthKey(this.currentMonth);
+        const currentMonthName = getMonthName(month);
+        if (this.currentMonthLabel) {
+          this.currentMonthLabel.textContent = `${currentMonthName} ${year}`;
+        }
+
+        // Auto-select sheet matching current month name
+        const matchIdx = workbook.SheetNames.findIndex(name => name.trim().toUpperCase() === currentMonthName.toUpperCase());
+        if (matchIdx !== -1 && this.importSheetSelector) {
+          this.importSheetSelector.selectedIndex = matchIdx;
+        }
+
+        // Reset radio buttons to 'current'
+        const radioCurrent = document.getElementById('modeCurrent');
+        if (radioCurrent) radioCurrent.checked = true;
+        this.toggleImportMode('current');
+        
+        // Show modal
+        if (this.importModal) {
+          this.importModal.style.display = 'flex';
+        }
+      } catch (err) {
+        console.error('Error reading Excel:', err);
+        Toast.show('Invalid Excel file format or corrupted file.', 'danger');
+        e.target.value = '';
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  findColumnIndex(headers, possibleNames) {
+    return headers.findIndex(h => {
+      if (!h) return false;
+      const cleanH = String(h).replace(/\s+/g, ' ').trim().toUpperCase();
+      return possibleNames.some(p => cleanH === p.toUpperCase());
+    });
+  }
+
+  findExistingEmployeeMaster(name) {
+    const allData = getAllData();
+    const cleanName = name.trim().toUpperCase();
+    for (const monthKey in allData) {
+      const employees = allData[monthKey];
+      if (Array.isArray(employees)) {
+        const found = employees.find(emp => emp.name && emp.name.trim().toUpperCase() === cleanName);
+        if (found) {
+          return {
+            fullBasicPay: parseFloat(found.fullBasicPay) || parseFloat(found.basicPay) || 0,
+            fullAllowance: parseFloat(found.fullAllowance) || parseFloat(found.allowance) || 0,
+            dailyWage: parseFloat(found.dailyWage) || 0,
+            professionalTax: parseFloat(found.professionalTax) || 0
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  parseSheetEmployees(sheetName, totalDaysFallback) {
+    const sheet = this.activeWorkbook.Sheets[sheetName];
+    if (!sheet) return [];
+
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    let headerRowIndex = -1;
+    let headers = [];
+
+    // Find the header row by looking for 'NAME'
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      if (row && row.some(cell => typeof cell === 'string' && cell.trim().toUpperCase() === 'NAME')) {
+        headerRowIndex = r;
+        headers = row.map(h => h ? String(h).trim() : '');
+        break;
+      }
+    }
+
+    if (headerRowIndex === -1) {
+      console.warn(`No 'NAME' header found in sheet: ${sheetName}`);
+      return [];
+    }
+
+    // Map column indices
+    const nameIdx = this.findColumnIndex(headers, ['NAME', 'EMPLOYEE NAME']);
+    const totalDaysIdx = this.findColumnIndex(headers, ['TOTAL DAY', 'TOTAL DAYS', 'TOTAL DAY ']);
+    const absentIdx = this.findColumnIndex(headers, ['ACTUAL ABSENT', 'ABSENT']);
+    const bankDaysIdx = this.findColumnIndex(headers, ['BANK DAY', 'BANK DAYS', 'BANK DAY ']);
+    const otIdx = this.findColumnIndex(headers, ['OT', 'OVERTIME']);
+    const dailyWageIdx = this.findColumnIndex(headers, ['DAILY WAGE', 'DAILY WAGES', 'RATE']);
+    const basicPayIdx = this.findColumnIndex(headers, ['BASIC PAY', 'BASIC']);
+    const allowanceIdx = this.findColumnIndex(headers, ['ALLOWENCE', 'ALLOWANCE']);
+    const upadIdx = this.findColumnIndex(headers, ['UPAD', 'ADVANCE']);
+    const loanIdx = this.findColumnIndex(headers, ['LOAN']);
+    const totalLoanIdx = this.findColumnIndex(headers, ['TOTAL LOAN', 'CUMULATIVE LOAN']);
+    const profTaxIdx = this.findColumnIndex(headers, ['PROFF TAX', 'PROF TAX', 'PROFESSIONAL TAX', 'PROFF TAX ']);
+
+    if (nameIdx === -1) {
+      console.warn(`Name column not found in sheet: ${sheetName}`);
+      return [];
+    }
+
+    const employees = [];
+
+    // Parse each row starting after headers
+    for (let r = headerRowIndex + 1; r < rows.length; r++) {
+      const row = rows[r];
+      if (!row || row.length === 0) continue;
+
+      const name = row[nameIdx];
+      if (!name || typeof name !== 'string' || name.trim() === '' || name.toUpperCase().includes('TOTAL')) {
+        continue;
+      }
+
+      // Extract raw values
+      const parsedName = name.trim();
+      const totalDays = parseFloat(row[totalDaysIdx]) || totalDaysFallback || 30;
+      const actualAbsent = parseFloat(row[absentIdx]) || 0;
+      const bankDays = parseFloat(row[bankDaysIdx]) || 0;
+      const ot = parseFloat(row[otIdx]) || 0;
+      const dailyWage = parseFloat(row[dailyWageIdx]) || 0;
+      const basicPay = parseFloat(row[basicPayIdx]) || 0;
+      const allowance = parseFloat(row[allowanceIdx]) || 0;
+      const upad = parseFloat(row[upadIdx]) || 0;
+      const loan = parseFloat(row[loanIdx]) || 0;
+      const totalLoan = parseFloat(row[totalLoanIdx]) || 0;
+      const professionalTax = parseFloat(row[profTaxIdx]) || 0;
+
+      // Look up master values
+      const master = this.findExistingEmployeeMaster(parsedName);
+      const masterDailyWage = master ? master.dailyWage : dailyWage;
+      const masterProfTax = master ? master.professionalTax : professionalTax;
+
+      // Calculate base rates if not found in master
+      let masterBasicPay = 0;
+      let masterAllowance = 0;
+
+      if (master) {
+        masterBasicPay = master.fullBasicPay;
+        masterAllowance = master.fullAllowance;
+      } else {
+        // Reverse pro-rating: fullBasicPay = basicPay * totalDays / actualWorkingDays
+        const workingDays = totalDays - actualAbsent;
+        masterBasicPay = workingDays > 0 ? (basicPay * totalDays / workingDays) : basicPay;
+        masterAllowance = workingDays > 0 ? (allowance * totalDays / workingDays) : allowance;
+      }
+
+      // Round base rates nicely
+      masterBasicPay = parseFloat(masterBasicPay.toFixed(0));
+      masterAllowance = parseFloat(masterAllowance.toFixed(0));
+
+      const inputs = {
+        name: parsedName,
+        totalDays: totalDays,
+        dailyWage: masterDailyWage,
+        fullBasicPay: masterBasicPay,
+        fullAllowance: masterAllowance,
+        professionalTax: masterProfTax,
+        actualAbsent: actualAbsent,
+        bankDays: bankDays,
+        ot: ot,
+        upad: upad,
+        loan: loan,
+        totalLoan: totalLoan
+      };
+
+      const calculated = calculateWages(inputs);
+
+      employees.push({
+        id: Date.now() + Math.random(), // Unique ID
+        name: parsedName,
+        totalDays: totalDays,
+        dailyWage: masterDailyWage,
+        fullBasicPay: masterBasicPay,
+        fullAllowance: masterAllowance,
+        professionalTax: masterProfTax,
+        actualAbsent: actualAbsent,
+        bankDays: bankDays,
+        ot: ot,
+        upad: upad,
+        loan: loan,
+        totalLoan: totalLoan,
+        ...calculated
+      });
+    }
+
+    return employees;
+  }
+
+  updateImportSheetPreview() {
+    if (!this.previewTableBody) return;
+    this.previewTableBody.innerHTML = '';
+    
+    const mode = document.querySelector('input[name="importMode"]:checked')?.value;
+    
+    if (mode === 'bulk') {
+      if (this.mappingPreview) {
+        this.mappingPreview.innerHTML = `<strong>Bulk Mode Mapping Info:</strong><br/>
+          Will scan workbook sheets for matches with month names (e.g. <em>APRIL</em>, <em>MAY</em>, etc.).<br/>
+          Ensure Excel columns match: <strong>NAME</strong>, <strong>TOTAL DAY</strong>, <strong>ACTUAL ABSENT</strong>, <strong>BANK DAY</strong>, etc.`;
+      }
+      if (this.previewCountBadge) {
+        const matchingSheets = this.activeWorkbook ? this.activeWorkbook.SheetNames.filter(name => {
+          const upper = name.trim().toUpperCase();
+          const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+          return months.includes(upper);
+        }) : [];
+        this.previewCountBadge.textContent = `${matchingSheets.length} matching sheets detected`;
+      }
+      this.previewTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">Bulk Mode: Click 'Import Data' to import all matching month sheets.</td></tr>`;
+      return;
+    }
+
+    if (!this.activeWorkbook || !this.importSheetSelector) return;
+    const sheetName = this.importSheetSelector.value;
+    if (!sheetName) return;
+
+    try {
+      const { year, month } = parseMonthKey(this.currentMonth);
+      const daysInMonth = getDaysInMonth(year, month);
+      const parsedEmployees = this.parseSheetEmployees(sheetName, daysInMonth);
+
+      if (this.previewCountBadge) {
+        this.previewCountBadge.textContent = `${parsedEmployees.length} employees detected`;
+      }
+
+      if (parsedEmployees.length === 0) {
+        this.previewTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No valid employee rows detected in this sheet. Ensure a 'NAME' column exists.</td></tr>`;
+        if (this.mappingPreview) {
+          this.mappingPreview.innerHTML = `<strong>Warning:</strong> No 'NAME' header found, or sheet is empty.`;
+        }
+        return;
+      }
+
+      // Update mapping preview description
+      if (this.mappingPreview) {
+        this.mappingPreview.innerHTML = `<strong>Mapping Successful:</strong><br/>
+          Found <strong>${parsedEmployees.length}</strong> employees.<br/>
+          Calculated matching base rates by reversing pro-rated values (or matching master data).`;
+      }
+
+      // Render first 5 employees
+      const renderCount = Math.min(parsedEmployees.length, 5);
+      for (let i = 0; i < renderCount; i++) {
+        const emp = parsedEmployees[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${emp.name}</strong></td>
+          <td>${emp.totalDays}</td>
+          <td>${emp.actualAbsent}</td>
+          <td>${emp.bankDays}</td>
+          <td>₹${emp.dailyWage}</td>
+          <td>₹${emp.basicPay}</td>
+          <td>₹${emp.allowance}</td>
+        `;
+        this.previewTableBody.appendChild(tr);
+      }
+
+      if (parsedEmployees.length > 5) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="7" class="text-center text-muted">... and ${parsedEmployees.length - 5} more employees</td>`;
+        this.previewTableBody.appendChild(tr);
+      }
+    } catch (err) {
+      console.error('Preview error:', err);
+      this.previewTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted text-danger">Error rendering preview: ${err.message}</td></tr>`;
+    }
+  }
+
+  mergeEmployees(targetMonthKey, newEmployees) {
+    const currentEmployees = getMonthData(targetMonthKey);
+    const updatedEmployees = [...currentEmployees];
+
+    newEmployees.forEach(newEmp => {
+      const existingIdx = updatedEmployees.findIndex(emp => emp.name.trim().toUpperCase() === newEmp.name.trim().toUpperCase());
+      if (existingIdx !== -1) {
+        newEmp.id = updatedEmployees[existingIdx].id;
+        updatedEmployees[existingIdx] = newEmp;
+      } else {
+        updatedEmployees.push(newEmp);
+      }
+    });
+
+    saveMonthData(targetMonthKey, updatedEmployees);
+  }
+
+  executeImport() {
+    if (!this.activeWorkbook) return;
+    const mode = document.querySelector('input[name="importMode"]:checked')?.value;
+    
+    if (mode === 'current') {
+      const sheetName = this.importSheetSelector.value;
+      if (!sheetName) {
+        Toast.show('Please select a sheet to import.', 'warning');
+        return;
+      }
+
+      try {
+        const { year, month } = parseMonthKey(this.currentMonth);
+        const daysInMonth = getDaysInMonth(year, month);
+        const parsedEmployees = this.parseSheetEmployees(sheetName, daysInMonth);
+        
+        if (parsedEmployees.length === 0) {
+          Toast.show('No employees found to import.', 'warning');
+          return;
+        }
+
+        this.mergeEmployees(this.currentMonth, parsedEmployees);
+        Toast.show(`Imported ${parsedEmployees.length} employees into ${getMonthName(month)} ${year}`, 'success');
+        this.closeModal();
+        this.loadMonth(this.currentMonth);
+      } catch (err) {
+        console.error('Import error:', err);
+        Toast.show('Failed to import data: ' + err.message, 'danger');
+      }
+    } else if (mode === 'bulk') {
+      const startYear = parseInt(this.bulkStartYear.value) || 2025;
+      const monthNames = {
+        'APRIL': 4, 'MAY': 5, 'JUNE': 6, 'JULY': 7, 'AUGUST': 8, 'SEPTEMBER': 9,
+        'OCTOBER': 10, 'NOVEMBER': 11, 'DECEMBER': 12,
+        'JANUARY': 1, 'FEBRUARY': 2, 'MARCH': 3
+      };
+
+      try {
+        let importCount = 0;
+        let sheetCount = 0;
+
+        this.activeWorkbook.SheetNames.forEach(sheetName => {
+          const upperSheet = sheetName.trim().toUpperCase();
+          if (monthNames.hasOwnProperty(upperSheet)) {
+            const monthNum = monthNames[upperSheet];
+            const targetYear = monthNum >= 4 ? startYear : startYear + 1;
+            const targetMonthKey = getMonthKey(targetYear, monthNum);
+            const daysInMonth = getDaysInMonth(targetYear, monthNum);
+
+            const parsedEmployees = this.parseSheetEmployees(sheetName, daysInMonth);
+            if (parsedEmployees.length > 0) {
+              this.mergeEmployees(targetMonthKey, parsedEmployees);
+              importCount += parsedEmployees.length;
+              sheetCount++;
+            }
+          }
+        });
+
+        if (sheetCount === 0) {
+          Toast.show('No matching sheets (e.g. APRIL, MAY...) found for bulk import.', 'warning');
+          return;
+        }
+
+        Toast.show(`Bulk imported ${importCount} records across ${sheetCount} months.`, 'success');
+        this.closeModal();
+        this.loadMonth(this.currentMonth);
+      } catch (err) {
+        console.error('Bulk import error:', err);
+        Toast.show('Failed during bulk import: ' + err.message, 'danger');
+      }
+    }
   }
 }
 

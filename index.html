@@ -74,6 +74,13 @@
               </svg>
               Export Excel
             </button>
+            <button type="button" class="btn btn-secondary" id="importBtn" title="Import from Excel file">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Import Excel
+            </button>
+            <input type="file" id="importFileInput" accept=".xlsx, .xls" style="display: none;" />
             <button type="button" class="btn btn-secondary" id="backupBtn" title="Backup all data as JSON">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -128,11 +135,13 @@
           </div>
         </section>
 
-        <!-- Employee Table -->
         <section class="table-section">
           <div class="table-header">
             <h2>Employee Records</h2>
-            <p class="info-text">Click any cell to edit • Changes save automatically</p>
+            <p class="info-text">
+              <span class="legend-dot green-dot"></span> Green cells are editable &nbsp;|&nbsp;
+              <span class="legend-dot calc-dot"></span> Yellow cells are auto-generated
+            </p>
           </div>
           
           <div class="table-wrapper">
@@ -140,26 +149,26 @@
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th class="editable-header">Total Days</th>
-                  <th class="editable-header">Absent</th>
+                  <th class="calculated-header">Total Days</th>
+                  <th class="green-editable-header">Absent ✎</th>
                   <th class="calculated-header">Working Days</th>
-                  <th class="editable-header">Bank Days</th>
-                  <th class="editable-header">Cash Days</th>
-                  <th class="editable-header">OT</th>
-                  <th class="editable-header">Daily Wage</th>
-                  <th class="editable-header">Basic Pay</th>
-                  <th class="editable-header">Allowance</th>
+                  <th class="green-editable-header">Bank Days ✎</th>
+                  <th class="calculated-header">Cash Days</th>
+                  <th class="green-editable-header">OT ✎</th>
+                  <th class="calculated-header">Daily Wage</th>
                   <th class="calculated-header">OT Wages</th>
+                  <th class="calculated-header">Basic Pay</th>
+                  <th class="calculated-header">Allowance</th>
                   <th class="calculated-header">Gross Pay</th>
-                  <th class="editable-header">Gross Cash</th>
-                  <th class="editable-header">UPAD</th>
-                  <th class="editable-header">Loan</th>
-                  <th class="editable-header">Total Loan</th>
-                  <th class="editable-header">PF (Emp)</th>
-                  <th class="editable-header">PF (Own)</th>
-                  <th class="editable-header">ESI (Emp)</th>
-                  <th class="editable-header">ESI (Own)</th>
-                  <th class="editable-header">Prof. Tax</th>
+                  <th class="calculated-header">Gross Cash</th>
+                  <th class="green-editable-header">UPAD ✎</th>
+                  <th class="green-editable-header">Loan ✎</th>
+                  <th class="calculated-header">Total Loan</th>
+                  <th class="calculated-header">PF (Emp)</th>
+                  <th class="calculated-header">PF (Own)</th>
+                  <th class="calculated-header">ESI (Emp)</th>
+                  <th class="calculated-header">ESI (Own)</th>
+                  <th class="calculated-header">Prof. Tax</th>
                   <th class="calculated-header">Total Deduction</th>
                   <th class="calculated-header">Bank Net Wages</th>
                   <th class="calculated-header">Net Cash</th>
@@ -178,10 +187,10 @@
           
           <div class="table-legend">
             <span class="legend-item">
-              <span class="legend-color editable-color"></span> Editable fields
+              <span class="legend-color green-editable-color"></span> Editable fields (enter manually)
             </span>
             <span class="legend-item">
-              <span class="legend-color calculated-color"></span> Auto-calculated fields
+              <span class="legend-color calculated-color"></span> Auto-generated fields (calculated)
             </span>
           </div>
         </section>
@@ -190,6 +199,86 @@
       <footer class="footer">
         <p>&copy; 2026 Employee Management System. All rights reserved.</p>
       </footer>
+    </div>
+
+    <!-- Excel Import Modal -->
+    <div id="importModal" class="modal-overlay" style="display: none;">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3>Excel Import Configuration</h3>
+          <button type="button" class="modal-close-btn" id="closeImportModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Excel File Details:</label>
+            <p id="importFileName" class="modal-text-highlight"></p>
+          </div>
+          
+          <div class="import-mode-selection">
+            <div class="mode-option">
+              <input type="radio" id="modeCurrent" name="importMode" value="current" checked />
+              <label for="modeCurrent">
+                <strong>Import to Current Month</strong>
+                <span>Import a single sheet into <span id="currentMonthLabel" class="text-accent"></span></span>
+              </label>
+            </div>
+            <div class="mode-option">
+              <input type="radio" id="modeBulk" name="importMode" value="bulk" />
+              <label for="modeBulk">
+                <strong>Bulk Financial Year Import</strong>
+                <span>Map and import multiple sheets automatically</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="currentMonthOptions" class="mode-options-container">
+            <div class="form-group">
+              <label for="importSheetSelector">Select Excel Sheet:</label>
+              <select id="importSheetSelector" class="form-control"></select>
+            </div>
+          </div>
+
+          <div id="bulkYearOptions" class="mode-options-container" style="display: none;">
+            <div class="form-group">
+              <label for="bulkStartYear">Financial Year Starting Year:</label>
+              <input type="number" id="bulkStartYear" class="form-control" value="2025" min="2000" max="2100" />
+              <p class="form-hint">E.g., 2025 will map sheet "APRIL" to April 2025 and "JANUARY" to January 2026</p>
+            </div>
+          </div>
+
+          <div class="preview-section">
+            <div class="preview-header">
+              <h4>Data Mapping Preview</h4>
+              <span id="previewCountBadge" class="preview-badge">0 employees detected</span>
+            </div>
+            <div id="mappingPreview" class="mapping-preview-info"></div>
+            <div class="preview-list-wrapper">
+              <table class="preview-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Days</th>
+                    <th>Absent</th>
+                    <th>Bank Days</th>
+                    <th>Daily Wage</th>
+                    <th>Basic</th>
+                    <th>Allowance</th>
+                  </tr>
+                </thead>
+                <tbody id="previewTableBody">
+                  <tr>
+                    <td colspan="7" class="text-muted text-center">No sheet selected or file parsed yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelImportBtn">Cancel</button>
+          <button type="button" class="btn btn-success" id="confirmImportBtn">Import Data</button>
+        </div>
+      </div>
     </div>
 
     <script src="utils.js"></script>

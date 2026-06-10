@@ -4,25 +4,22 @@
 
 class AddEmployeeForm {
   constructor() {
-    this.form = document.getElementById('employeeForm');
-    this.targetMonthInput = document.getElementById('targetMonth');
+    this.form           = document.getElementById('employeeForm');
+    this.targetMonthInput   = document.getElementById('targetMonth');
     this.targetMonthDisplay = document.getElementById('targetMonthDisplay');
-    this.selectedMonth = getCurrentMonthKey();
+    this.selectedMonth  = getCurrentMonthKey();
     
     this.init();
   }
 
   init() {
-    // Set default month
     this.setDefaultMonth();
-    
-    // Attach event listeners
     this.attachEventListeners();
+    this.calculateFields(); // Initial calculation
   }
 
   setDefaultMonth() {
-    // Check URL parameters for month
-    const urlParams = new URLSearchParams(window.location.search);
+    const urlParams  = new URLSearchParams(window.location.search);
     const monthParam = urlParams.get('month');
     
     if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
@@ -41,7 +38,7 @@ class AddEmployeeForm {
   }
 
   attachEventListeners() {
-    // Month selector change
+    // Month selector
     this.targetMonthInput.addEventListener('change', (e) => {
       this.selectedMonth = e.target.value;
       this.updateMonthDisplay();
@@ -58,105 +55,110 @@ class AddEmployeeForm {
       this.clearForm();
     });
 
-    // Auto-calculate fields on input change
-    const numericInputs = this.form.querySelectorAll(
-      'input[type="number"]:not(.readonly)'
-    );
-    numericInputs.forEach((input) => {
-      input.addEventListener('input', () => {
-        this.calculateFields();
-      });
+    // Auto-calculate on any writable input change
+    const writableInputs = this.form.querySelectorAll('input:not(.readonly)');
+    writableInputs.forEach((input) => {
+      input.addEventListener('input', () => this.calculateFields());
     });
   }
 
-  calculateFields() {
-    // Get all input values
-    const employee = {
-      totalDays: parseFloat(document.getElementById('totalDays').value) || 0,
-      actualAbsent: parseFloat(document.getElementById('actualAbsent').value) || 0,
-      bankDays: parseFloat(document.getElementById('bankDays').value) || 0,
-      cashDays: parseFloat(document.getElementById('cashDays').value) || 0,
-      ot: parseFloat(document.getElementById('ot').value) || 0,
-      dailyWage: parseFloat(document.getElementById('dailyWage').value) || 0,
-      basicPay: parseFloat(document.getElementById('basicPay').value) || 0,
-      allowance: parseFloat(document.getElementById('allowance').value) || 0,
-      grossCash: parseFloat(document.getElementById('grossCash').value) || 0,
-      upad: parseFloat(document.getElementById('upad').value) || 0,
-      loan: parseFloat(document.getElementById('loan').value) || 0,
-      totalLoan: parseFloat(document.getElementById('totalLoan').value) || 0,
-      pfEmployee: parseFloat(document.getElementById('pfEmployee').value) || 0,
-      pfOwner: parseFloat(document.getElementById('pfOwner').value) || 0,
-      esiEmployee: parseFloat(document.getElementById('esiEmployee').value) || 0,
-      esiOwner: parseFloat(document.getElementById('esiOwner').value) || 0,
-      professionalTax: parseFloat(document.getElementById('professionalTax').value) || 0
+  // ── Read all user-entered values ─────────────────────────────────────────
+  readInputs() {
+    return {
+      totalDays:       parseFloat(document.getElementById('totalDays').value)       || 0,
+      actualAbsent:    parseFloat(document.getElementById('actualAbsent').value)    || 0,
+      bankDays:        parseFloat(document.getElementById('bankDays').value)        || 0,
+      ot:              parseFloat(document.getElementById('ot').value)              || 0,
+      dailyWage:       parseFloat(document.getElementById('dailyWage').value)       || 0,
+      fullBasicPay:    parseFloat(document.getElementById('fullBasicPay').value)    || 0,
+      fullAllowance:   parseFloat(document.getElementById('fullAllowance').value)   || 0,
+      professionalTax: parseFloat(document.getElementById('professionalTax').value) || 0,
+      upad:            parseFloat(document.getElementById('upad').value)            || 0,
+      loan:            parseFloat(document.getElementById('loan').value)            || 0,
+      totalLoan:       parseFloat(document.getElementById('totalLoan').value)       || 0,
     };
-
-    // Calculate dependent fields
-    const calculated = calculateWages(employee);
-
-    // Update readonly fields
-    document.getElementById('actualWorkingDays').value = calculated.actualWorkingDays;
-    document.getElementById('otWages').value = calculated.otWages;
-    document.getElementById('grossPay').value = calculated.grossPay;
-    document.getElementById('totalDeduction').value = calculated.totalDeduction;
-    document.getElementById('bankNetWages').value = calculated.bankNetWages;
-    document.getElementById('netCash').value = calculated.netCash;
   }
 
+  // ── Run calculateWages and populate all readonly fields ──────────────────
+  calculateFields() {
+    const inputs    = this.readInputs();
+    const calculated = calculateWages(inputs);
+
+    document.getElementById('actualWorkingDays').value = calculated.actualWorkingDays;
+    document.getElementById('cashDays').value          = calculated.cashDays;
+    document.getElementById('basicPay').value          = calculated.basicPay;
+    document.getElementById('allowance').value         = calculated.allowance;
+    document.getElementById('otWages').value           = calculated.otWages;
+    document.getElementById('grossPay').value          = calculated.grossPay;
+    document.getElementById('grossCash').value         = calculated.grossCash;
+    document.getElementById('pfEmployee').value        = calculated.pfEmployee;
+    document.getElementById('pfOwner').value           = calculated.pfOwner;
+    document.getElementById('esiEmployee').value       = calculated.esiEmployee;
+    document.getElementById('esiOwner').value          = calculated.esiOwner;
+    document.getElementById('totalDeduction').value    = calculated.totalDeduction;
+    document.getElementById('bankNetWages').value      = calculated.bankNetWages;
+    document.getElementById('netCash').value           = calculated.netCash;
+  }
+
+  // ── Save employee record ─────────────────────────────────────────────────
   addEmployee() {
-    // Get employee data
+    const inputs     = this.readInputs();
+    const calculated = calculateWages(inputs);
+
     const employee = {
-      id: Date.now(),
+      id:   Date.now(),
       name: document.getElementById('name').value.trim(),
-      totalDays: parseFloat(document.getElementById('totalDays').value) || 0,
-      actualAbsent: parseFloat(document.getElementById('actualAbsent').value) || 0,
-      actualWorkingDays: parseFloat(document.getElementById('actualWorkingDays').value) || 0,
-      bankDays: parseFloat(document.getElementById('bankDays').value) || 0,
-      cashDays: parseFloat(document.getElementById('cashDays').value) || 0,
-      ot: parseFloat(document.getElementById('ot').value) || 0,
-      dailyWage: parseFloat(document.getElementById('dailyWage').value) || 0,
-      basicPay: parseFloat(document.getElementById('basicPay').value) || 0,
-      allowance: parseFloat(document.getElementById('allowance').value) || 0,
-      otWages: parseFloat(document.getElementById('otWages').value) || 0,
-      grossPay: parseFloat(document.getElementById('grossPay').value) || 0,
-      grossCash: parseFloat(document.getElementById('grossCash').value) || 0,
-      upad: parseFloat(document.getElementById('upad').value) || 0,
-      loan: parseFloat(document.getElementById('loan').value) || 0,
-      totalLoan: parseFloat(document.getElementById('totalLoan').value) || 0,
-      pfEmployee: parseFloat(document.getElementById('pfEmployee').value) || 0,
-      pfOwner: parseFloat(document.getElementById('pfOwner').value) || 0,
-      esiEmployee: parseFloat(document.getElementById('esiEmployee').value) || 0,
-      esiOwner: parseFloat(document.getElementById('esiOwner').value) || 0,
-      professionalTax: parseFloat(document.getElementById('professionalTax').value) || 0,
-      totalDeduction: parseFloat(document.getElementById('totalDeduction').value) || 0,
-      bankNetWages: parseFloat(document.getElementById('bankNetWages').value) || 0,
-      netCash: parseFloat(document.getElementById('netCash').value) || 0
+
+      // User-entered (master rates)
+      totalDays:       inputs.totalDays,
+      dailyWage:       inputs.dailyWage,
+      fullBasicPay:    inputs.fullBasicPay,
+      fullAllowance:   inputs.fullAllowance,
+      professionalTax: inputs.professionalTax,
+
+      // User-entered (monthly variables)
+      actualAbsent: inputs.actualAbsent,
+      bankDays:     inputs.bankDays,
+      ot:           inputs.ot,
+      upad:         inputs.upad,
+      loan:         inputs.loan,
+      totalLoan:    inputs.totalLoan,
+
+      // Auto-calculated (stored for display / export)
+      actualWorkingDays: calculated.actualWorkingDays,
+      cashDays:          calculated.cashDays,
+      basicPay:          calculated.basicPay,
+      allowance:         calculated.allowance,
+      otWages:           calculated.otWages,
+      grossPay:          calculated.grossPay,
+      grossCash:         calculated.grossCash,
+      pfEmployee:        calculated.pfEmployee,
+      pfOwner:           calculated.pfOwner,
+      esiEmployee:       calculated.esiEmployee,
+      esiOwner:          calculated.esiOwner,
+      totalDeduction:    calculated.totalDeduction,
+      bankNetWages:      calculated.bankNetWages,
+      netCash:           calculated.netCash,
     };
 
-    // Validate with calendar month bounds
+    // Validate
     const errors = validateEmployee(employee, this.selectedMonth);
     if (errors.length > 0) {
-      // Show modern toast alerts for each validation error
       errors.forEach(err => Toast.show(err, 'danger'));
       return;
     }
 
-    // Get existing employees for the selected month
+    // Save to month
     const monthEmployees = getMonthData(this.selectedMonth);
-    
-    // Add new employee
     monthEmployees.push(employee);
-    
-    // Save to LocalStorage
     saveMonthData(this.selectedMonth, monthEmployees);
 
-    // Redirect to dashboard with the selected month and show success toast
+    // Redirect to dashboard
     window.location.href = `index.html?month=${this.selectedMonth}&added=true&empName=${encodeURIComponent(employee.name)}`;
   }
 
   clearForm() {
     this.form.reset();
-    // Clear all readonly fields
     document.querySelectorAll('.readonly').forEach((input) => {
       input.value = '';
     });

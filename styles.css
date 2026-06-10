@@ -50,6 +50,13 @@
   --table-calculated-bg: rgba(255, 255, 255, 0.01);
   --table-editable-hover: rgba(99, 102, 241, 0.08);
   --table-editable-focus: rgba(99, 102, 241, 0.15);
+  /* Green editable cell colors (matching Excel green = user editable) */
+  --green-editable-bg: rgba(16, 185, 129, 0.06);
+  --green-editable-hover: rgba(16, 185, 129, 0.14);
+  --green-editable-focus: rgba(16, 185, 129, 0.22);
+  --green-editable-border: rgba(16, 185, 129, 0.5);
+  --green-editable-header-bg: rgba(16, 185, 129, 0.08);
+  --green-editable-header-color: #10b981;
   
   /* Input & Control Details */
   --control-bg: rgba(6, 9, 19, 0.6);
@@ -106,6 +113,13 @@
   --table-calculated-bg: rgba(0, 0, 0, 0.015);
   --table-editable-hover: rgba(99, 102, 241, 0.05);
   --table-editable-focus: rgba(99, 102, 241, 0.1);
+  /* Green editable cell colors (light theme) */
+  --green-editable-bg: rgba(5, 150, 105, 0.05);
+  --green-editable-hover: rgba(5, 150, 105, 0.1);
+  --green-editable-focus: rgba(5, 150, 105, 0.18);
+  --green-editable-border: rgba(5, 150, 105, 0.55);
+  --green-editable-header-bg: rgba(5, 150, 105, 0.07);
+  --green-editable-header-color: #059669;
   
   /* Input & Control Details */
   --control-bg: rgba(255, 255, 255, 0.85);
@@ -767,10 +781,33 @@ td:last-child {
   box-shadow: 0 0 12px var(--primary-glow);
 }
 
+/* GREEN editable cells — match Excel's green = user-editable columns */
+.green-editable {
+  background: var(--green-editable-bg);
+  cursor: text;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.green-editable:hover {
+  background: var(--green-editable-hover) !important;
+  color: var(--text-primary);
+  outline: 1px dashed var(--green-editable-border);
+}
+
+.green-editable:focus {
+  background: var(--green-editable-focus) !important;
+  color: var(--text-primary);
+  outline: 2px solid #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+
 .calculated {
   background: var(--table-calculated-bg) !important;
   color: var(--text-secondary);
   font-weight: 500;
+  cursor: default;
+  user-select: text;
 }
 
 tbody tr:hover .calculated {
@@ -786,6 +823,13 @@ tbody tr:hover .calculated {
 .editable-header {
   background: rgba(99, 102, 241, 0.04) !important;
   color: var(--primary);
+}
+
+/* GREEN header — marks the editable (user-input) columns */
+.green-editable-header {
+  background: var(--green-editable-header-bg) !important;
+  color: var(--green-editable-header-color);
+  font-weight: 800;
 }
 
 .calculated-header {
@@ -822,9 +866,32 @@ tbody tr:hover .calculated {
   border-color: var(--primary);
 }
 
+.green-editable-color {
+  background: var(--green-editable-bg);
+  border-color: #10b981;
+}
+
 .calculated-color {
   background: var(--table-calculated-bg);
   border-color: var(--border-glass);
+}
+
+/* Legend dot indicators in table header info text */
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+
+.green-dot {
+  background: #10b981;
+}
+
+.calc-dot {
+  background: #f59e0b;
 }
 
 /* Empty & Loading States */
@@ -1301,3 +1368,314 @@ tbody tr:hover .calculated {
   margin-bottom: -0.5rem;
 }
 
+
+/* -- Green editable form inputs (match Excel green = user-entered) -- */
+input.green-input {
+  border-color: var(--green-editable-border) !important;
+  background: var(--green-editable-bg) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+input.green-input:focus {
+  border-color: #10b981 !important;
+  background: var(--green-editable-focus) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+  outline: none;
+}
+
+/* -- Form field hint text -------------------------------------------- */
+.form-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* -- Form colour legend (add-employee page) ------------------------- */
+.form-legend {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--bg-surface-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.form-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ==========================================================================
+   18. Excel Import Modal (Premium Glassmorphic Layout)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(4, 6, 12, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: modalFadeIn 0.3s ease;
+}
+
+.modal-container {
+  width: 90%;
+  max-width: 720px;
+  max-height: 85vh;
+  background: var(--bg-surface-glass);
+  border: 1px solid var(--border-glass-focus);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-header {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--border-glass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--header-bg);
+}
+
+.modal-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: var(--logo-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.75rem;
+  font-weight: 300;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  color: var(--danger);
+}
+
+.modal-body {
+  padding: 1.5rem 1.75rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex-grow: 1;
+}
+
+.modal-text-highlight {
+  font-family: var(--font-mono);
+  color: var(--secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.import-mode-selection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.mode-option {
+  position: relative;
+}
+
+.mode-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.mode-option label {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.01);
+  cursor: pointer;
+  height: 100%;
+  transition: all 0.2s ease;
+}
+
+.mode-option label:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(99, 102, 241, 0.02);
+}
+
+.mode-option input[type="radio"]:checked + label {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.08);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.mode-option label strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.mode-option label span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.text-accent {
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.mode-options-container {
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+}
+
+.form-control {
+  width: 100%;
+  background: var(--control-bg);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+/* Mapping info and preview */
+.preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preview-header h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.preview-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--primary-glow);
+  color: var(--primary);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.mapping-preview-info {
+  font-size: 0.775rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--secondary);
+  line-height: 1.4;
+}
+
+.preview-list-wrapper {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: rgba(6, 9, 19, 0.4);
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.preview-table th {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.65rem;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-secondary);
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.preview-table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border-glass-light);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.preview-table tr:last-child td {
+  border-bottom: none;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.modal-footer {
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid var(--border-glass);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  background: var(--header-bg);
+}
+
+/* Animations */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

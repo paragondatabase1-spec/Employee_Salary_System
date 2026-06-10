@@ -4,10 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Add Employee - EMS</title>
-    <meta
-      name="description"
-      content="Add new employee to payroll system"
-    />
+    <meta name="description" content="Add new employee to payroll system" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -55,299 +52,176 @@
         <!-- Employee Form -->
         <section class="form-section">
           <h2>Employee Wage Entry</h2>
+
+          <!-- Legend -->
+          <div class="form-legend">
+            <span class="legend-item">
+              <span class="legend-color green-editable-color"></span> Enter manually (green)
+            </span>
+            <span class="legend-item">
+              <span class="legend-color calculated-color"></span> Auto-calculated
+            </span>
+          </div>
+
           <form id="employeeForm">
-            <!-- Employee Details -->
+
+            <!-- ── Employee Details ─────────────────────────────── -->
             <div class="form-group-section">
               <h3>Employee Details</h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="name"
-                    >Employee Name <span class="required">*</span></label
-                  >
-                  <input
-                    type="text"
-                    id="name"
-                    required
-                    placeholder="Enter full name"
-                  />
+                  <label for="name">Employee Name <span class="required">*</span></label>
+                  <input type="text" id="name" required placeholder="Enter full name" />
                 </div>
               </div>
             </div>
 
-            <!-- Attendance -->
+            <!-- ── Attendance ──────────────────────────────────── -->
             <div class="form-group-section">
               <h3>Attendance</h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="totalDays"
-                    >Total Days <span class="required">*</span></label
-                  >
-                  <input
-                    type="number"
-                    id="totalDays"
-                    required
-                    min="0"
-                    step="0.5"
-                    placeholder="0"
-                  />
+                  <label for="totalDays">Total Days <span class="required">*</span></label>
+                  <input type="number" id="totalDays" required min="0" step="0.5" placeholder="0" class="green-input" />
                 </div>
                 <div class="form-group">
-                  <label for="actualAbsent"
-                    >Actual Absent <span class="required">*</span></label
-                  >
-                  <input
-                    type="number"
-                    id="actualAbsent"
-                    required
-                    min="0"
-                    step="0.5"
-                    placeholder="0"
-                  />
+                  <label for="actualAbsent">Actual Absent <span class="required">*</span></label>
+                  <input type="number" id="actualAbsent" required min="0" step="0.5" placeholder="0" class="green-input" />
                 </div>
                 <div class="form-group">
                   <label for="actualWorkingDays">Actual Working Days</label>
-                  <input
-                    type="number"
-                    id="actualWorkingDays"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
+                  <input type="number" id="actualWorkingDays" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="bankDays">Bank Days</label>
-                  <input
-                    type="number"
-                    id="bankDays"
-                    min="0"
-                    step="0.5"
-                    placeholder="0"
-                  />
+                  <label for="bankDays">Bank Days <span class="required">*</span></label>
+                  <input type="number" id="bankDays" min="0" step="0.5" placeholder="0" class="green-input" />
                 </div>
                 <div class="form-group">
                   <label for="cashDays">Cash Days</label>
-                  <input
-                    type="number"
-                    id="cashDays"
-                    min="0"
-                    step="0.5"
-                    placeholder="0"
-                  />
+                  <input type="number" id="cashDays" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
                 <div class="form-group">
-                  <label for="ot">Overtime (OT)</label>
-                  <input
-                    type="number"
-                    id="ot"
-                    min="0"
-                    step="0.5"
-                    placeholder="0"
-                  />
+                  <label for="ot">Overtime (OT Hours)</label>
+                  <input type="number" id="ot" min="0" step="0.5" placeholder="0" class="green-input" />
                 </div>
               </div>
             </div>
 
-            <!-- Earnings -->
+            <!-- ── Employee Master Rates ───────────────────────── -->
             <div class="form-group-section">
-              <h3>Earnings</h3>
+              <h3>Employee Master Rates <span style="font-size:0.8em;font-weight:400;color:var(--text-secondary)">(fixed per employee)</span></h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="dailyWage"
-                    >Daily Wage <span class="required">*</span></label
-                  >
-                  <input
-                    type="number"
-                    id="dailyWage"
-                    required
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="dailyWage">Daily Wage ₹ <span class="required">*</span></label>
+                  <input type="number" id="dailyWage" required min="0" step="0.01" placeholder="0.00" class="green-input" />
                 </div>
                 <div class="form-group">
-                  <label for="basicPay"
-                    >Basic Pay <span class="required">*</span></label
-                  >
-                  <input
-                    type="number"
-                    id="basicPay"
-                    required
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="fullBasicPay">Full Month Basic Pay ₹ <span class="required">*</span></label>
+                  <input type="number" id="fullBasicPay" required min="0" step="0.01" placeholder="0.00" class="green-input" />
+                  <small class="form-hint">Full-month salary (will be pro-rated automatically)</small>
                 </div>
                 <div class="form-group">
-                  <label for="allowance">Allowance</label>
-                  <input
-                    type="number"
-                    id="allowance"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="fullAllowance">Full Month Allowance ₹</label>
+                  <input type="number" id="fullAllowance" min="0" step="0.01" placeholder="0.00" class="green-input" />
+                  <small class="form-hint">Full-month allowance (pro-rated automatically)</small>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="otWages">OT Wages</label>
-                  <input
-                    type="number"
-                    id="otWages"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="grossPay">Gross Pay</label>
-                  <input
-                    type="number"
-                    id="grossPay"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="grossCash">Gross Cash</label>
-                  <input
-                    type="number"
-                    id="grossCash"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="professionalTax">Professional Tax ₹</label>
+                  <input type="number" id="professionalTax" min="0" step="0.01" placeholder="0.00" class="green-input" />
+                  <small class="form-hint">Fixed: ₹200 if salary &gt; ₹12,000/mo, else ₹0</small>
                 </div>
               </div>
             </div>
 
-            <!-- Deductions -->
+            <!-- ── Computed Earnings ───────────────────────────── -->
             <div class="form-group-section">
-              <h3>Deductions</h3>
+              <h3>Computed Earnings <span style="font-size:0.8em;font-weight:400;color:var(--text-secondary)">(auto-calculated)</span></h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="upad">UPAD</label>
-                  <input
-                    type="number"
-                    id="upad"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="basicPay">Basic Pay (Pro-rated) ₹</label>
+                  <input type="number" id="basicPay" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
                 <div class="form-group">
-                  <label for="loan">Loan</label>
-                  <input
-                    type="number"
-                    id="loan"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="allowance">Allowance (Pro-rated) ₹</label>
+                  <input type="number" id="allowance" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
                 <div class="form-group">
-                  <label for="totalLoan">Total Loan</label>
-                  <input
-                    type="number"
-                    id="totalLoan"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="otWages">OT Wages ₹</label>
+                  <input type="number" id="otWages" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="pfEmployee">PF Contribution (Employee)</label>
-                  <input
-                    type="number"
-                    id="pfEmployee"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <label for="grossPay">Gross Pay (Bank) ₹</label>
+                  <input type="number" id="grossPay" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
                 <div class="form-group">
-                  <label for="pfOwner">PF Contribution (Owner)</label>
-                  <input
-                    type="number"
-                    id="pfOwner"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="esiEmployee">ESI Contribution (Employee)</label>
-                  <input
-                    type="number"
-                    id="esiEmployee"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="esiOwner">ESI Contribution (Owner)</label>
-                  <input
-                    type="number"
-                    id="esiOwner"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="professionalTax">Professional Tax</label>
-                  <input
-                    type="number"
-                    id="professionalTax"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="totalDeduction">Total Deduction</label>
-                  <input
-                    type="number"
-                    id="totalDeduction"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
+                  <label for="grossCash">Gross Cash ₹</label>
+                  <input type="number" id="grossCash" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
               </div>
             </div>
 
-            <!-- Final Salary -->
+            <!-- ── Deductions & Advances ───────────────────────── -->
+            <div class="form-group-section">
+              <h3>Deductions &amp; Advances</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="upad">UPAD (Advance) ₹</label>
+                  <input type="number" id="upad" min="0" step="0.01" placeholder="0.00" class="green-input" />
+                  <small class="form-hint">Recorded separately — not deducted from bank</small>
+                </div>
+                <div class="form-group">
+                  <label for="loan">Loan (This Month) ₹</label>
+                  <input type="number" id="loan" min="0" step="0.01" placeholder="0.00" class="green-input" />
+                </div>
+                <div class="form-group">
+                  <label for="totalLoan">Total Loan (Cumulative) ₹</label>
+                  <input type="number" id="totalLoan" min="0" step="0.01" placeholder="0.00" class="green-input" />
+                  <small class="form-hint">Running balance of all loans so far</small>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pfEmployee">PF Contribution (Employee) ₹</label>
+                  <input type="number" id="pfEmployee" readonly class="readonly" placeholder="Auto-calculated (12%)" />
+                </div>
+                <div class="form-group">
+                  <label for="pfOwner">PF Contribution (Owner) ₹</label>
+                  <input type="number" id="pfOwner" readonly class="readonly" placeholder="Auto-calculated (12%)" />
+                </div>
+                <div class="form-group">
+                  <label for="esiEmployee">ESI Contribution (Employee) ₹</label>
+                  <input type="number" id="esiEmployee" readonly class="readonly" placeholder="Auto-calculated (0.75%)" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="esiOwner">ESI Contribution (Owner) ₹</label>
+                  <input type="number" id="esiOwner" readonly class="readonly" placeholder="Auto-calculated (3.25%)" />
+                </div>
+                <div class="form-group">
+                  <label for="totalDeduction">Total Deduction ₹</label>
+                  <input type="number" id="totalDeduction" readonly class="readonly" placeholder="Auto-calculated" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Final Salary ────────────────────────────────── -->
             <div class="form-group-section">
               <h3>Final Salary</h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="bankNetWages">Bank Net Wages</label>
-                  <input
-                    type="number"
-                    id="bankNetWages"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
+                  <label for="bankNetWages">Bank Net Wages ₹</label>
+                  <input type="number" id="bankNetWages" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
                 <div class="form-group">
-                  <label for="netCash">Net Cash</label>
-                  <input
-                    type="number"
-                    id="netCash"
-                    readonly
-                    class="readonly"
-                    placeholder="Auto-calculated"
-                  />
+                  <label for="netCash">Net Cash ₹</label>
+                  <input type="number" id="netCash" readonly class="readonly" placeholder="Auto-calculated" />
                 </div>
               </div>
             </div>
